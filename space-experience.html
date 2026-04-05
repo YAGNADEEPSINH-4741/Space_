@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🚀 Cosmic Journey — Scroll Through Space</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --neon-blue: #00d4ff;
+    --neon-purple: #b400ff;
+    --neon-pink: #ff0080;
+    --neon-gold: #ffd700;
+    --star-white: #e8f4fd;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── Scroll Container ── */
+  #scroll-container {
+    height: 700vh;
+    position: relative;
+  }
+
+  /* ── Fixed Canvas ── */
+  #canvas-wrapper {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  #bg-canvas {
+    display: block;
+    width: 100%; height: 100%;
+  }
+
+  /* ── UI Layer ── */
+  #ui-layer {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* ── Sections ── */
+  .scene-text {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    width: 90%;
+    max-width: 800px;
+  }
+
+  /* INTRO */
+  #text-intro {
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  #text-intro h1 {
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #fff 0%, var(--neon-blue) 50%, var(--neon-purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(0,212,255,0.6));
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+  #text-intro p {
+    margin-top: 16px;
+    font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+    color: rgba(200,230,255,0.7);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* TAKEOFF */
+  #text-takeoff {
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  #text-takeoff h2 {
+    font-size: clamp(1.8rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #fff;
+    text-shadow: 0 0 40px var(--neon-blue), 0 0 80px var(--neon-blue);
+  }
+
+  /* DISCOVERY */
+  #text-discovery {
+    top: 15%;
+    opacity: 0;
+  }
+  #text-discovery h2 {
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--neon-gold);
+    text-shadow: 0 0 30px rgba(255,215,0,0.8);
+    letter-spacing: 0.08em;
+  }
+  #text-discovery p {
+    margin-top: 10px;
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* Planet labels */
+  .planet-label {
+    position: absolute;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+    color: #fff;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .planet-label.visible { opacity: 1; transform: translateY(-4px); }
+
+  /* HYPERSPACE */
+  #text-hyperspace {
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  #text-hyperspace h2 {
+    font-size: clamp(2rem, 7vw, 6rem);
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple), var(--neon-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: rainbow 1.5s linear infinite;
+    background-size: 200% 100%;
+  }
+
+  /* FINAL */
+  #text-final {
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  #text-final h2 {
+    font-size: clamp(1.8rem, 5vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, var(--neon-gold) 0%, #fff 50%, var(--neon-blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 40px rgba(255,215,0,0.7));
+  }
+  #text-final p {
+    margin-top: 14px;
+    font-size: clamp(0.85rem, 2vw, 1.2rem);
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  #replay-btn {
+    margin-top: 28px;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    border: none;
+    border-radius: 50px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    pointer-events: all;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 20px rgba(0,212,255,0.4);
+  }
+  #replay-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 40px rgba(0,212,255,0.7);
+  }
+
+  /* ── Progress Bar ── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+    z-index: 100;
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--neon-blue);
+  }
+
+  /* ── Mute Button ── */
+  #mute-btn {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 200;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(12px);
+    border-radius: 50%;
+    width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1.3rem;
+    transition: background 0.2s, transform 0.2s;
+    color: #fff;
+  }
+  #mute-btn:hover { background: rgba(255,255,255,0.15); transform: scale(1.1); }
+
+  /* ── Section Labels ── */
+  #section-label {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    transition: opacity 0.5s;
+  }
+
+  /* ── Scroll hint ── */
+  #scroll-hint {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+  #scroll-hint span {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+  .scroll-arrow {
+    width: 20px; height: 20px;
+    border-right: 2px solid rgba(255,255,255,0.4);
+    border-bottom: 2px solid rgba(255,255,255,0.4);
+    transform: rotate(45deg);
+    animation: bounce 1.5s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(6px); }
+  }
+
+  /* ── Easter egg popup ── */
+  #easter-egg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: 300;
+    background: rgba(0,0,0,0.85);
+    border: 1px solid var(--neon-purple);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 24px 32px;
+    text-align: center;
+    max-width: 320px;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+  #easter-egg.show { transform: translate(-50%, -50%) scale(1); pointer-events: all; }
+  #easter-egg .egg-emoji { font-size: 2.5rem; }
+  #easter-egg h3 { margin: 8px 0 4px; font-size: 1.1rem; color: var(--neon-blue); }
+  #easter-egg p { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+  #easter-egg button {
+    margin-top: 14px;
+    padding: 8px 22px;
+    background: var(--neon-purple);
+    border: none; border-radius: 20px;
+    color: #fff; cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  /* ── Animations ── */
+  @keyframes pulseGlow {
+    0%,100% { filter: drop-shadow(0 0 20px rgba(0,212,255,0.4)); }
+    50% { filter: drop-shadow(0 0 60px rgba(0,212,255,0.9)); }
+  }
+  @keyframes rainbow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Loading Screen ── */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 0.8s ease;
+  }
+  #loading-screen.hidden { opacity: 0; pointer-events: none; }
+  .loader-ring {
+    width: 60px; height: 60px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: var(--neon-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading-screen p {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ── Warp overlay ── */
+  #warp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(100,0,255,0.15) 70%, rgba(0,212,255,0.08) 100%);
+    transition: opacity 0.3s;
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 600px) {
+    #text-intro h1 { font-size: 2.2rem; }
+    #text-final h2 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading-screen">
+  <div class="loader-ring"></div>
+  <p>Preparing your universe…</p>
+</div>
+
+<!-- Progress -->
+<div id="progress-bar"></div>
+
+<!-- Mute -->
+<button id="mute-btn" title="Toggle sound">🔊</button>
+
+<!-- Warp overlay -->
+<div id="warp-overlay"></div>
+
+<!-- Canvas -->
+<div id="canvas-wrapper">
+  <canvas id="bg-canvas"></canvas>
+</div>
+
+<!-- UI Layer -->
+<div id="ui-layer">
+  <!-- INTRO -->
+  <div class="scene-text" id="text-intro">
+    <h1>Welcome to the Universe</h1>
+    <p>Scroll to begin your journey ✦</p>
+  </div>
+
+  <!-- TAKEOFF -->
+  <div class="scene-text" id="text-takeoff">
+    <h2>🚀 Engines Igniting…</h2>
+  </div>
+
+  <!-- DISCOVERY -->
+  <div class="scene-text" id="text-discovery">
+    <h2>✦ A Universe of Ideas</h2>
+    <p>Hover the planets · Click to explore</p>
+  </div>
+
+  <!-- HYPERSPACE -->
+  <div class="scene-text" id="text-hyperspace">
+    <h2>HYPERSPACE</h2>
+  </div>
+
+  <!-- FINAL -->
+  <div class="scene-text" id="text-final">
+    <h2>Build. Create. Explore.</h2>
+    <p>The universe is yours to shape</p>
+    <button id="replay-btn">↺ Replay Journey</button>
+  </div>
+</div>
+
+<!-- Scroll container -->
+<div id="scroll-container"></div>
+
+<!-- Scroll hint -->
+<div id="scroll-hint">
+  <span>Scroll</span>
+  <div class="scroll-arrow"></div>
+</div>
+
+<!-- Section label -->
+<div id="section-label">INTRO · THE VOID</div>
+
+<!-- Easter Egg -->
+<div id="easter-egg">
+  <div class="egg-emoji">🪐</div>
+  <h3 id="egg-title">You found me!</h3>
+  <p id="egg-msg">This planet holds ancient secrets of the cosmos…</p>
+  <button onclick="closeEgg()">Dismiss</button>
+</div>
+
+<!-- Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  COSMIC JOURNEY — Full Scene Engine
+// ═══════════════════════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+
+// ── Audio Engine ─────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx, masterGain, isMuted = false;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new AudioCtx();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.3;
+  masterGain.connect(audioCtx.destination);
+  startAmbient();
+}
+
+function startAmbient() {
+  // Layered drone
+  [55, 110, 165, 220].forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq + Math.random() * 5;
+    g.gain.value = 0.04 - i * 0.008;
+    osc.connect(g); g.connect(masterGain);
+    osc.start();
+    // gentle LFO
+    const lfo = audioCtx.createOscillator();
+    const lfoG = audioCtx.createGain();
+    lfo.frequency.value = 0.08 + i * 0.03;
+    lfoG.gain.value = 3;
+    lfo.connect(lfoG); lfoG.connect(osc.frequency);
+    lfo.start();
+  });
+}
+
+function playWhoosh() {
+  if (!audioCtx || isMuted) return;
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.7, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) {
+    d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) * Math.pow(1 - i / d.length, 2);
+  }
+  const src = audioCtx.createBufferSource();
+  const filt = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+  filt.type = 'bandpass'; filt.frequency.value = 1200; filt.Q.value = 0.5;
+  g.gain.value = 0.5;
+  src.buffer = buf;
+  src.connect(filt); filt.connect(g); g.connect(masterGain);
+  src.start();
+}
+
+function playPing(freq = 440) {
+  if (!audioCtx || isMuted) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.frequency.value = freq;
+  osc.type = 'sine';
+  g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.8);
+}
+
+function playWarp() {
+  if (!audioCtx || isMuted) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(4000, audioCtx.currentTime + 0.8);
+  osc.type = 'sawtooth';
+  g.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.9);
+}
+
+// Mute button
+$('mute-btn').addEventListener('click', () => {
+  initAudio();
+  isMuted = !isMuted;
+  if (masterGain) masterGain.gain.value = isMuted ? 0 : 0.3;
+  $('mute-btn').textContent = isMuted ? '🔇' : '🔊';
+});
+
+// ── Three.js Setup ────────────────────────────────────────
+const canvas = $('bg-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = false;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x000008, 0.0008);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 3000);
+camera.position.set(0, 0, 0);
+
+// ── Lighting ──────────────────────────────────────────────
+const ambientLight = new THREE.AmbientLight(0x111133, 2);
+scene.add(ambientLight);
+
+const sunLight = new THREE.PointLight(0x4488ff, 3, 500);
+sunLight.position.set(0, 50, -100);
+scene.add(sunLight);
+
+const rimLight = new THREE.DirectionalLight(0xff44aa, 0.5);
+rimLight.position.set(-1, 0.5, 1);
+scene.add(rimLight);
+
+// ── Starfield (Instanced) ─────────────────────────────────
+const STAR_COUNT = 8000;
+const starGeo = new THREE.BufferGeometry();
+const starPositions = new Float32Array(STAR_COUNT * 3);
+const starSizes = new Float32Array(STAR_COUNT);
+const starColors = new Float32Array(STAR_COUNT * 3);
+
+const starColorOptions = [
+  new THREE.Color(0xffffff),
+  new THREE.Color(0xaaddff),
+  new THREE.Color(0xffccaa),
+  new THREE.Color(0xaaffcc),
+  new THREE.Color(0xffaacc),
+];
+
+for (let i = 0; i < STAR_COUNT; i++) {
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  const r = 200 + Math.random() * 1200;
+  starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+  starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+  starPositions[i * 3 + 2] = -Math.random() * 1500;
+  starSizes[i] = 0.5 + Math.random() * 2.5;
+  const c = starColorOptions[Math.floor(Math.random() * starColorOptions.length)];
+  starColors[i * 3] = c.r; starColors[i * 3 + 1] = c.g; starColors[i * 3 + 2] = c.b;
+}
+
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+starGeo.setAttribute('size', new THREE.BufferAttribute(starSizes, 1));
+starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+const starMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uWarpFactor: { value: 0 },
+    uPixelRatio: { value: renderer.getPixelRatio() }
+  },
+  vertexShader: `
+    attribute float size;
+    attribute vec3 color;
+    varying vec3 vColor;
+    varying float vSize;
+    uniform float uTime;
+    uniform float uWarpFactor;
+    uniform float uPixelRatio;
+    void main() {
+      vColor = color;
+      vSize = size;
+      vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+      // warp stretching
+      mvPos.z += uWarpFactor * abs(mvPos.z) * 0.03;
+      gl_Position = projectionMatrix * mvPos;
+      float d = length(mvPos.xyz);
+      gl_PointSize = size * uPixelRatio * (300.0 / d) * (1.0 + uWarpFactor * 0.5);
+    }
+  `,
+  fragmentShader: `
+    varying vec3 vColor;
+    varying float vSize;
+    uniform float uTime;
+    uniform float uWarpFactor;
+    void main() {
+      vec2 uv = gl_PointCoord - 0.5;
+      // elongate during warp
+      uv.y /= (1.0 + uWarpFactor * 4.0);
+      float dist = length(uv);
+      if (dist > 0.5) discard;
+      float alpha = 1.0 - dist * 2.0;
+      alpha = pow(alpha, 1.5);
+      vec3 col = vColor;
+      // bloom tint during warp
+      col = mix(col, vec3(0.6, 0.2, 1.0), uWarpFactor * 0.7);
+      gl_FragColor = vec4(col, alpha);
+    }
+  `,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  vertexColors: true,
+});
+
+const stars = new THREE.Points(starGeo, starMat);
+scene.add(stars);
+
+// ── Nebula (layered planes with shader) ──────────────────
+function createNebula(color1, color2, x, y, z, size, opacity) {
+  const geo = new THREE.PlaneGeometry(size, size, 1, 1);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor1: { value: new THREE.Color(color1) },
+      uColor2: { value: new THREE.Color(color2) },
+      uTime: { value: 0 },
+      uOpacity: { value: opacity },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor1;
+      uniform vec3 uColor2;
+      uniform float uTime;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p); vec2 f = fract(p);
+        f = f*f*(3.0-2.0*f);
+        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x),
+                   mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.5;
+        for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.0; a*=0.5; }
+        return v;
+      }
+      void main() {
+        vec2 uv = vUv - 0.5;
+        float t = uTime * 0.05;
+        float n = fbm(uv * 3.0 + t);
+        float n2 = fbm(uv * 2.0 - t * 0.5 + 1.3);
+        float shape = 1.0 - smoothstep(0.0, 0.5, length(uv));
+        float cloud = n * n2 * shape;
+        vec3 col = mix(uColor1, uColor2, n2);
+        gl_FragColor = vec4(col, cloud * uOpacity);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, y, z);
+  mesh.rotation.z = Math.random() * Math.PI;
+  scene.add(mesh);
+  return mesh;
+}
+
+const nebulae = [
+  createNebula(0x4400ff, 0x0088ff,  60, 20, -200, 300, 0.4),
+  createNebula(0xff0066, 0xff8800, -80, -30, -350, 250, 0.3),
+  createNebula(0x00ffaa, 0x0044ff,  20, 60, -500, 400, 0.35),
+  createNebula(0x9900ff, 0x0033ff,  0,  0,  -700, 500, 0.45),
+  createNebula(0xff4400, 0xff00aa, -100, 40, -900, 350, 0.3),
+  createNebula(0x00ccff, 0xff00ff,  50, -60, -1100, 600, 0.5),
+];
+
+// ── Galaxy Spiral ─────────────────────────────────────────
+function createGalaxy(posZ) {
+  const count = 6000;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+
+  const arms = 3;
+  const spread = 60;
+  const innerColor = new THREE.Color(0xffcc44);
+  const outerColor = new THREE.Color(0x4444ff);
+
+  for (let i = 0; i < count; i++) {
+    const arm = i % arms;
+    const t = Math.random();
+    const angle = (arm / arms) * Math.PI * 2 + t * Math.PI * 4;
+    const radius = t * spread;
+    const jitter = (Math.random() - 0.5) * radius * 0.3;
+    positions[i * 3]     = Math.cos(angle) * radius + jitter;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+    positions[i * 3 + 2] = Math.sin(angle) * radius + jitter;
+    const mixT = t;
+    const c = innerColor.clone().lerp(outerColor, mixT);
+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+    sizes[i] = 0.8 + Math.random() * 1.5;
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('size',     new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uPixelRatio: { value: renderer.getPixelRatio() } },
+    vertexShader: `
+      attribute float size; attribute vec3 color; varying vec3 vColor;
+      uniform float uPixelRatio;
+      void main() {
+        vColor = color;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = size * uPixelRatio * (200.0 / -mv.z);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float a = 1.0 - d * 2.0;
+        gl_FragColor = vec4(vColor, a * a);
+      }
+    `,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
+  });
+
+  const galaxy = new THREE.Points(geo, mat);
+  galaxy.position.z = posZ;
+  galaxy.rotation.x = 0.3;
+  scene.add(galaxy);
+  return galaxy;
+}
+
+const galaxy1 = createGalaxy(-1300);
+const galaxy2 = createGalaxy(-1200);
+
+// ══════════════════════════════════════════════════════════════
+//  REALISTIC PLANET SYSTEM — 5 unique GLSL surface shaders
+// ══════════════════════════════════════════════════════════════
+
+// Shared vertex shader for all planets
+const PLANET_VERT = `
+  varying vec3 vNormal;
+  varying vec3 vWorldNormal;
+  varying vec3 vViewDir;
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  void main() {
+    vUv = uv;
+    vNormal = normalize(normalMatrix * normal);
+    vWorldNormal = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
+    vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewDir = normalize(-mvPos.xyz);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+// Shared noise helpers (injected into every fragment shader)
+const NOISE_GLSL = `
+  float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  float hash3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+  float noise2(vec2 p){
+    vec2 i=floor(p); vec2 f=fract(p); f=f*f*(3.0-2.0*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+               mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+  }
+  float noise3(vec3 p){
+    vec3 i=floor(p); vec3 f=fract(p); f=f*f*(3.0-2.0*f);
+    return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),
+                   mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+               mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),
+                   mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);
+  }
+  float fbm2(vec2 p, int oct){
+    float v=0.0,a=0.5;
+    for(int i=0;i<8;i++){ if(i>=oct) break; v+=a*noise2(p); p*=2.1; a*=0.5; }
+    return v;
+  }
+  float fbm3(vec3 p, int oct){
+    float v=0.0,a=0.5;
+    for(int i=0;i<8;i++){ if(i>=oct) break; v+=a*noise3(p); p*=2.1; a*=0.5; }
+    return v;
+  }
+`;
+
+// Phong lighting helper
+const LIGHTING_GLSL = `
+  vec3 phongLight(vec3 N, vec3 V, vec3 L, vec3 diffCol, vec3 specCol, float shininess, float ambStr) {
+    float diff = max(dot(N, L), 0.0);
+    vec3 R = reflect(-L, N);
+    float spec = pow(max(dot(R, V), 0.0), shininess);
+    return diffCol * (ambStr + diff * (1.0 - ambStr)) + specCol * spec * diff;
+  }
+  float fresnel(vec3 N, vec3 V, float power) {
+    return pow(1.0 - max(dot(N, V), 0.0), power);
+  }
+`;
+
+const LIGHT_DIR = new THREE.Vector3(0.6, 0.4, 0.8).normalize();
+
+// ── 1. VOLCANIC PLANET (Creativity) ──────────────────────
+function makeVolcanicPlanet(pd) {
+  const geo = new THREE.SphereGeometry(pd.r, 64, 64);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:    { value: 0 },
+      uHover:   { value: 0 },
+      uLightDir:{ value: LIGHT_DIR },
+    },
+    vertexShader: PLANET_VERT,
+    fragmentShader: NOISE_GLSL + LIGHTING_GLSL + `
+      uniform float uTime;
+      uniform float uHover;
+      uniform vec3  uLightDir;
+      varying vec3 vNormal; varying vec3 vViewDir; varying vec2 vUv; varying vec3 vWorldPos;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewDir);
+        // Animated 3D coords for the lava
+        vec3 p = vWorldPos * 0.08 + vec3(0.0, uTime * 0.012, 0.0);
+        float rock   = fbm3(p,        6);
+        float crack  = fbm3(p * 2.3 + 1.7, 5);
+        float lava   = fbm3(p * 1.5 + vec3(uTime*0.018, 0.0, uTime*0.010), 4);
+
+        // Dark basalt rock
+        vec3 rockColor  = mix(vec3(0.08,0.06,0.06), vec3(0.22,0.14,0.10), rock);
+        // Glowing lava in the cracks
+        vec3 lavaColor  = mix(vec3(1.0,0.3,0.0), vec3(1.0,0.85,0.1), lava);
+        float crackMask = smoothstep(0.58, 0.68, crack);
+        // Inner-glow lava emission
+        float emitMask  = smoothstep(0.52, 0.65, crack) * lava;
+        vec3 surface = mix(rockColor, lavaColor, crackMask * 0.85);
+
+        // Lighting
+        vec3 diffCol = surface;
+        vec3 specCol = vec3(0.6, 0.3, 0.1);
+        vec3 lit = phongLight(N, V, uLightDir, diffCol, specCol, 18.0, 0.07);
+        // Self-emission from lava
+        lit += lavaColor * emitMask * 1.4;
+
+        // Atmosphere (orange/red rim)
+        float rim = fresnel(N, V, 3.5);
+        lit += mix(vec3(1.0,0.25,0.0), vec3(1.0,0.6,0.0), rim) * rim * (0.5 + uHover * 0.5);
+
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `,
+  });
+  return mat;
+}
+
+// ── 2. OCEAN PLANET (Innovation) ─────────────────────────
+function makeOceanPlanet(pd) {
+  const geo = new THREE.SphereGeometry(pd.r, 64, 64);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:    { value: 0 },
+      uHover:   { value: 0 },
+      uLightDir:{ value: LIGHT_DIR },
+    },
+    vertexShader: PLANET_VERT,
+    fragmentShader: NOISE_GLSL + LIGHTING_GLSL + `
+      uniform float uTime;
+      uniform float uHover;
+      uniform vec3  uLightDir;
+      varying vec3 vNormal; varying vec3 vViewDir; varying vec2 vUv; varying vec3 vWorldPos;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewDir);
+        vec2 uv = vUv;
+
+        // Continent mask (slow-moving fbm)
+        float cont = fbm2(uv * 3.5 + vec2(1.3, 0.7), 6);
+        float contMask = smoothstep(0.47, 0.54, cont);
+
+        // Ocean color (deep + shallow)
+        float oceanDetail = fbm2(uv * 12.0 + vec2(uTime * 0.008, 0.0), 4);
+        vec3 deepOcean    = vec3(0.02, 0.10, 0.32);
+        vec3 shallowOcean = vec3(0.05, 0.38, 0.62);
+        vec3 oceanCol     = mix(deepOcean, shallowOcean, oceanDetail * oceanDetail);
+
+        // Land — green lowlands, brown highlands, white peaks
+        float landH = fbm2(uv * 6.0 + vec2(3.1, 2.2), 5);
+        vec3 lowland  = vec3(0.15, 0.38, 0.08);
+        vec3 highland = vec3(0.42, 0.28, 0.12);
+        vec3 snow     = vec3(0.88, 0.92, 0.96);
+        vec3 landCol  = mix(lowland, highland, smoothstep(0.4, 0.7, landH));
+        landCol       = mix(landCol, snow, smoothstep(0.72, 0.82, landH));
+
+        // Polar ice caps (based on Y)
+        float pole = abs(vWorldPos.y) / (length(vWorldPos) + 0.001);
+        float iceCap = smoothstep(0.70, 0.85, pole);
+        landCol  = mix(landCol, snow, iceCap);
+        oceanCol = mix(oceanCol, snow * 0.9, iceCap * 0.7);
+
+        vec3 surface = mix(oceanCol, landCol, contMask);
+        float isOcean = 1.0 - contMask * (1.0 - iceCap);
+
+        // Specular only on ocean
+        float specPow = mix(3.0, 60.0, isOcean * (1.0 - iceCap));
+        vec3 specCol  = vec3(0.7, 0.85, 1.0) * isOcean * (1.0 - iceCap * 0.8);
+        vec3 lit = phongLight(N, V, uLightDir, surface, specCol, specPow, 0.12);
+
+        // Blue atmosphere rim
+        float rim = fresnel(N, V, 3.0);
+        lit += vec3(0.18, 0.55, 1.0) * rim * (0.6 + uHover * 0.5);
+
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `,
+  });
+
+  // Cloud layer
+  const cloudGeo = new THREE.SphereGeometry(pd.r * 1.025, 48, 48);
+  const cloudMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: PLANET_VERT,
+    fragmentShader: NOISE_GLSL + `
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float c = fbm2(vUv * 5.0 + vec2(uTime * 0.005, 0.0), 6);
+        float alpha = smoothstep(0.44, 0.62, c) * 0.75;
+        gl_FragColor = vec4(vec3(0.95, 0.97, 1.0), alpha);
+      }
+    `,
+    transparent: true, depthWrite: false, side: THREE.FrontSide,
+  });
+  return { mat, cloudMat, cloudGeo };
+}
+
+// ── 3. GAS GIANT (Imagination) ────────────────────────────
+function makeGasGiant(pd) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:    { value: 0 },
+      uHover:   { value: 0 },
+      uLightDir:{ value: LIGHT_DIR },
+    },
+    vertexShader: PLANET_VERT,
+    fragmentShader: NOISE_GLSL + LIGHTING_GLSL + `
+      uniform float uTime;
+      uniform float uHover;
+      uniform vec3  uLightDir;
+      varying vec3 vNormal; varying vec3 vViewDir; varying vec2 vUv; varying vec3 vWorldPos;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewDir);
+        vec2 uv = vUv;
+
+        // Animated latitude bands
+        float lat = uv.y;
+        float band = sin(lat * 22.0 + fbm2(uv * vec2(1.0,4.0) + vec2(uTime * 0.006,0.0), 4) * 3.5);
+        float band2 = sin(lat * 11.0 + fbm2(uv * vec2(1.0,2.0) + vec2(uTime*0.004,1.2), 3) * 2.5);
+
+        // Jupiter palette: beige, brown, orange, cream
+        vec3 c1 = vec3(0.80, 0.62, 0.42);  // light band
+        vec3 c2 = vec3(0.45, 0.26, 0.14);  // dark band
+        vec3 c3 = vec3(0.88, 0.72, 0.52);  // highlight
+        vec3 c4 = vec3(0.62, 0.38, 0.22);  // mid
+        vec3 bandCol = mix(c1, c2, smoothstep(-0.3, 0.3, band));
+        bandCol = mix(bandCol, c3, smoothstep(0.5, 0.8, band2) * 0.5);
+
+        // Great storm eye
+        vec2 stormCenter = vec2(0.62, 0.43);
+        float stormDist  = length(uv - stormCenter) * 12.0;
+        float stormAngle = atan(uv.y - stormCenter.y, uv.x - stormCenter.x) + uTime * 0.15;
+        float storm = smoothstep(1.2, 0.0, stormDist)
+                    * (0.5 + 0.5 * sin(stormAngle * 8.0 + stormDist * 3.0));
+        vec3 stormCol = vec3(0.92, 0.55, 0.30);
+        bandCol = mix(bandCol, stormCol, storm * 0.7);
+
+        vec3 lit = phongLight(N, V, uLightDir, bandCol, vec3(0.3,0.2,0.1), 8.0, 0.18);
+        float rim = fresnel(N, V, 4.0);
+        lit += mix(vec3(0.8,0.5,0.2), vec3(1.0,0.7,0.4), rim) * rim * (0.4 + uHover*0.5);
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `,
+  });
+  return mat;
+}
+
+// ── 4. ICE PLANET (Discovery) ─────────────────────────────
+function makeIcePlanet(pd) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:    { value: 0 },
+      uHover:   { value: 0 },
+      uLightDir:{ value: LIGHT_DIR },
+    },
+    vertexShader: PLANET_VERT,
+    fragmentShader: NOISE_GLSL + LIGHTING_GLSL + `
+      uniform float uTime;
+      uniform float uHover;
+      uniform vec3  uLightDir;
+      varying vec3 vNormal; varying vec3 vViewDir; varying vec2 vUv; varying vec3 vWorldPos;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewDir);
+
+        // Cracked ice surface
+        float crack  = fbm3(vWorldPos * 0.12, 7);
+        float crack2 = fbm3(vWorldPos * 0.24 + 3.5, 5);
+        float fissure = smoothstep(0.50, 0.56, crack) * smoothstep(0.50, 0.56, crack2);
+
+        // Under-ice glow (blue/cyan teal channels)
+        vec3 iceBase    = mix(vec3(0.75, 0.88, 0.96), vec3(0.88, 0.96, 1.00), crack);
+        vec3 deepIce    = vec3(0.04, 0.22, 0.52);
+        vec3 glowCol    = mix(vec3(0.0, 0.72, 1.0), vec3(0.4, 0.9, 1.0), crack2);
+        vec3 surface    = mix(iceBase, deepIce, fissure * 0.7);
+        surface         = mix(surface, glowCol, fissure * 0.5);
+
+        // Very bright specular on ice
+        vec3 specCol = vec3(0.95, 0.98, 1.0);
+        vec3 lit = phongLight(N, V, uLightDir, surface, specCol, 120.0, 0.15);
+        // Sub-surface emission in cracks
+        lit += glowCol * fissure * 0.6;
+
+        float rim = fresnel(N, V, 2.5);
+        lit += vec3(0.3, 0.75, 1.0) * rim * (0.7 + uHover * 0.6);
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `,
+  });
+  return mat;
+}
+
+// ── 5. COSMIC SUN (Cosmos — final planet) ────────────────
+function makeCosmicSun(pd) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:    { value: 0 },
+      uHover:   { value: 0 },
+      uLightDir:{ value: LIGHT_DIR },
+    },
+    vertexShader: PLANET_VERT,
+    fragmentShader: NOISE_GLSL + LIGHTING_GLSL + `
+      uniform float uTime;
+      uniform float uHover;
+      uniform vec3  uLightDir;
+      varying vec3 vNormal; varying vec3 vViewDir; varying vec2 vUv; varying vec3 vWorldPos;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewDir);
+
+        // Animated plasma surface
+        vec3 p = vWorldPos * 0.045;
+        float plasma  = fbm3(p + vec3(uTime*0.018, uTime*0.012, 0.0), 6);
+        float plasma2 = fbm3(p * 1.8 + vec3(0.0, uTime*0.022, uTime*0.010), 5);
+        float sunspot = fbm3(p * 3.0 + vec3(uTime*0.008), 4);
+
+        // Solar palette: white core → yellow → orange → dark orange
+        vec3 coreCol  = vec3(1.0, 0.98, 0.85);
+        vec3 midCol   = vec3(1.0, 0.72, 0.1);
+        vec3 outerCol = vec3(1.0, 0.35, 0.0);
+        vec3 spotCol  = vec3(0.6, 0.15, 0.0);
+
+        vec3 surface = mix(coreCol, midCol,   smoothstep(0.3, 0.6, plasma));
+        surface = mix(surface, outerCol, smoothstep(0.55, 0.80, plasma2));
+        // Sunspots (darker regions)
+        float spotMask = smoothstep(0.58, 0.64, sunspot) * smoothstep(0.58, 0.64, plasma2);
+        surface = mix(surface, spotCol, spotMask * 0.6);
+
+        // Self-illuminated — no shadow needed
+        vec3 lit = surface * 1.1;
+        // Corona rim
+        float rim = fresnel(N, V, 1.8);
+        lit += mix(vec3(1.0,0.6,0.05), vec3(1.0,0.85,0.3), rim) * rim * (1.5 + uHover);
+        // Overall bloom
+        lit += surface * 0.25;
+        gl_FragColor = vec4(lit, 1.0);
+      }
+    `,
+  });
+  return mat;
+}
+
+// ── Atmosphere shell (shared) ─────────────────────────────
+function makeAtmosphere(r, atmColor, thickness = 1.08) {
+  const geo = new THREE.SphereGeometry(r * thickness, 32, 32);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(atmColor) }, uHover: { value: 0 } },
+    vertexShader: `
+      varying vec3 vNormal; varying vec3 vViewDir;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mv = modelViewMatrix * vec4(position,1.0);
+        vViewDir = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uHover;
+      varying vec3 vNormal; varying vec3 vViewDir;
+      void main() {
+        float rim = 1.0 - max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+        rim = pow(rim, 3.5);
+        gl_FragColor = vec4(uColor, rim * (0.55 + uHover * 0.35));
+      }
+    `,
+    transparent: true, side: THREE.BackSide, depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  return new THREE.Mesh(geo, mat);
+}
+
+// ── Realistic ring system ─────────────────────────────────
+function makeRings(r, innerColor, outerColor) {
+  const geo = new THREE.RingGeometry(r * 1.45, r * 2.5, 128, 8);
+  // Assign custom UVs so we get radial gradient
+  const pos = geo.attributes.position;
+  const uv  = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const dist = Math.sqrt(x*x + y*y);
+    uv.setXY(i, (dist - r * 1.45) / (r * 1.05), 0.5);
+  }
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uInner: { value: new THREE.Color(innerColor) },
+      uOuter: { value: new THREE.Color(outerColor) },
+    },
+    vertexShader: `
+      varying vec2 vUv; varying vec3 vNormal;
+      void main() { vUv = uv; vNormal = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
+    `,
+    fragmentShader: `
+      uniform vec3 uInner; uniform vec3 uOuter;
+      varying vec2 vUv;
+      float hash(float p){ return fract(sin(p*127.1)*43758.5); }
+      void main() {
+        float t = vUv.x;
+        vec3 col = mix(uInner, uOuter, t);
+        // Band structure
+        float bands = 0.5 + 0.5 * sin(t * 80.0);
+        float gap   = smoothstep(0.45, 0.55, t) * smoothstep(0.65, 0.55, t);
+        float alpha = (0.3 + 0.5 * bands) * (1.0 - gap * 0.6) * (1.0 - t * 0.3);
+        gl_FragColor = vec4(col, alpha * 0.7);
+      }
+    `,
+    transparent: true, side: THREE.DoubleSide, depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const ring = new THREE.Mesh(geo, mat);
+  ring.rotation.x = Math.PI / 2.8;
+  return ring;
+}
+
+// ── Glow corona (additive halo) ───────────────────────────
+function makeGlowHalo(r, color) {
+  const geo = new THREE.SphereGeometry(r * 1.55, 16, 16);
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.07,
+    side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  return { mesh: new THREE.Mesh(geo, mat), mat };
+}
+
+// ── Assemble planets ──────────────────────────────────────
+const planetData = [
+  { name: 'Creativity',  type: 'volcanic', x: -40, y:  10, z: -180,  r: 12, ring: true,  atmColor: 0xff4400, glowColor: 0xff3300, label: '🔥 Creativity',  msg: 'Born in fire — forged in passion',       freq: 523 },
+  { name: 'Innovation',  type: 'ocean',    x:  48, y: -15, z: -320,  r: 16, ring: false, atmColor: 0x2266ff, glowColor: 0x0044cc, label: '🌊 Innovation',  msg: 'Ideas flow like deep oceans',            freq: 659 },
+  { name: 'Imagination', type: 'gasgiant', x: -55, y:  22, z: -490,  r: 14, ring: false, atmColor: 0xcc8833, glowColor: 0xaa6611, label: '🌀 Imagination', msg: 'Endless storms of possibility',           freq: 784 },
+  { name: 'Discovery',   type: 'ice',      x:  42, y: -12, z: -650,  r: 18, ring: true,  atmColor: 0x44aaff, glowColor: 0x0088cc, label: '❄️ Discovery',  msg: 'Frozen in time, brilliant in the dark',  freq: 880 },
+  { name: 'Cosmos',      type: 'sun',      x:   0, y:   0, z: -1200, r: 38, ring: false, atmColor: 0xff8800, glowColor: 0xffaa00, label: '☀️ The Cosmos',  msg: 'You have reached the heart of everything', freq: 1047 },
+];
+
+const planets = [];
+const planetMeshes = [];
+
+planetData.forEach(pd => {
+  const geo = new THREE.SphereGeometry(pd.r, 64, 64);
+  let mat, cloudMat = null, cloudGeo = null;
+
+  switch (pd.type) {
+    case 'volcanic': mat = makeVolcanicPlanet(pd); break;
+    case 'ocean':    { const o = makeOceanPlanet(pd); mat = o.mat; cloudMat = o.cloudMat; cloudGeo = o.cloudGeo; break; }
+    case 'gasgiant': mat = makeGasGiant(pd); break;
+    case 'ice':      mat = makeIcePlanet(pd); break;
+    case 'sun':      mat = makeCosmicSun(pd); break;
+    default:         mat = makeVolcanicPlanet(pd);
+  }
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(pd.x, pd.y, pd.z);
+  mesh.userData = pd;
+  mesh.rotation.z = 0.1 + Math.random() * 0.15;
+  scene.add(mesh);
+  planetMeshes.push(mesh);
+
+  // Atmosphere shell
+  const atm = makeAtmosphere(pd.r, pd.atmColor, pd.type === 'sun' ? 1.12 : 1.07);
+  mesh.add(atm);
+
+  // Cloud layer (ocean only)
+  if (cloudMat && cloudGeo) {
+    const clouds = new THREE.Mesh(cloudGeo, cloudMat);
+    mesh.add(clouds);
+    mesh.userData.clouds = clouds;
+    mesh.userData.cloudMat = cloudMat;
+  }
+
+  // Rings
+  if (pd.ring) {
+    const ring = pd.type === 'ice'
+      ? makeRings(pd.r, 0x88ccff, 0x224466)
+      : makeRings(pd.r, 0xff7733, 0x993300);
+    mesh.add(ring);
+  }
+
+  // Sun gets extra outer corona ring
+  if (pd.type === 'sun') {
+    const coronaRing = makeRings(pd.r, 0xffcc00, 0xff4400);
+    coronaRing.rotation.x = Math.PI / 4;
+    scene.add(coronaRing);
+    coronaRing.position.copy(mesh.position);
+    mesh.userData.coronaRing = coronaRing;
+  }
+
+  // Glow halo
+  const { mesh: glowMesh, mat: glowMat } = makeGlowHalo(pd.r, pd.glowColor);
+  mesh.add(glowMesh);
+
+  planets.push({ mesh, mat, glowMat, atm, data: pd });
+});
+
+// ── Floating Particles ────────────────────────────────────
+const floatGeo = new THREE.BufferGeometry();
+const floatPos = new Float32Array(500 * 3);
+for (let i = 0; i < 500; i++) {
+  floatPos[i * 3] = (Math.random() - 0.5) * 200;
+  floatPos[i * 3 + 1] = (Math.random() - 0.5) * 200;
+  floatPos[i * 3 + 2] = -Math.random() * 1200;
+}
+floatGeo.setAttribute('position', new THREE.BufferAttribute(floatPos, 3));
+const floatMat = new THREE.PointsMaterial({ color: 0xaaffff, size: 0.5, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
+const floatParticles = new THREE.Points(floatGeo, floatMat);
+scene.add(floatParticles);
+
+// ── Scroll State ──────────────────────────────────────────
+let scrollProgress = 0;    // 0..1
+let targetCamZ = 0;
+let currentCamZ = 0;
+const TOTAL_DEPTH = 1350;
+
+// Section thresholds (0..1)
+const SECTIONS = {
+  INTRO:       [0.00, 0.08],
+  TAKEOFF:     [0.08, 0.18],
+  DISCOVERY:   [0.18, 0.65],
+  HYPERSPACE:  [0.65, 0.80],
+  FINAL:       [0.80, 1.00],
+};
+
+const sectionNames = {
+  INTRO: 'INTRO · THE VOID',
+  TAKEOFF: 'STAGE 02 · ENGINES',
+  DISCOVERY: 'STAGE 03 · DISCOVERY',
+  HYPERSPACE: 'STAGE 04 · HYPERSPACE',
+  FINAL: 'STAGE 05 · THE COSMOS',
+};
+
+// ── Mouse parallax ────────────────────────────────────────
+const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+window.addEventListener('mousemove', e => {
+  mouse.targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouse.targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+window.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  mouse.targetX = (t.clientX / window.innerWidth - 0.5) * 2;
+  mouse.targetY = (t.clientY / window.innerHeight - 0.5) * 2;
+}, { passive: true });
+
+// ── Raycaster for hover ───────────────────────────────────
+const raycaster = new THREE.Raycaster();
+const mouseVec = new THREE.Vector2();
+let hoveredPlanet = null;
+
+window.addEventListener('mousemove', e => {
+  mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+window.addEventListener('click', () => {
+  initAudio();
+  if (hoveredPlanet) {
+    triggerPlanetClick(hoveredPlanet);
+  }
+});
+
+window.addEventListener('touchstart', () => { initAudio(); }, { once: true });
+
+function triggerPlanetClick(planet) {
+  playPing(planet.data.freq);
+  $('egg-title').textContent = planet.data.label;
+  $('egg-msg').textContent = planet.data.msg;
+  $('easter-egg').classList.add('show');
+  // Scale burst
+  const s = planet.mesh.scale;
+  const origScale = s.x;
+  s.setScalar(origScale * 1.3);
+  setTimeout(() => s.setScalar(origScale), 300);
+}
+
+window.closeEgg = () => $('easter-egg').classList.remove('show');
+
+// ── Scroll Handler ────────────────────────────────────────
+let lastSection = 'INTRO';
+let audioStarted = false;
+
+function handleScroll() {
+  initAudio();
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  scrollProgress = window.scrollY / maxScroll;
+  scrollProgress = Math.min(1, Math.max(0, scrollProgress));
+
+  // Progress bar
+  $('progress-bar').style.width = (scrollProgress * 100) + '%';
+
+  // Camera target
+  targetCamZ = -scrollProgress * TOTAL_DEPTH;
+
+  // Section detection
+  let currentSection = 'INTRO';
+  for (const [name, [start, end]] of Object.entries(SECTIONS)) {
+    if (scrollProgress >= start && scrollProgress < end) { currentSection = name; break; }
+  }
+  if (scrollProgress >= 0.8) currentSection = 'FINAL';
+
+  // Section change effects
+  if (currentSection !== lastSection) {
+    lastSection = currentSection;
+    $('section-label').textContent = sectionNames[currentSection];
+    if (currentSection === 'TAKEOFF') { playWhoosh(); }
+    if (currentSection === 'HYPERSPACE') { playWarp(); }
+    if (currentSection === 'FINAL') { playPing(1047); }
+  }
+
+  // Scroll hint hide
+  if (scrollProgress > 0.03) {
+    $('scroll-hint').style.opacity = '0';
+  } else {
+    $('scroll-hint').style.opacity = '1';
+  }
+}
+
+window.addEventListener('scroll', handleScroll, { passive: true });
+window.addEventListener('touchstart', handleScroll, { passive: true });
+
+// Replay
+$('replay-btn').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  playPing(523);
+});
+
+// ── Text visibility helpers ───────────────────────────────
+function setTextOpacity(id, opacity) {
+  const el = $(id);
+  if (el) el.style.opacity = opacity;
+}
+
+// ── Animation Loop ────────────────────────────────────────
+const clock = new THREE.Clock();
+let frame = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  frame++;
+
+  // Smooth camera Z
+  currentCamZ += (targetCamZ - currentCamZ) * 0.06;
+  camera.position.z = currentCamZ;
+
+  // Mouse parallax
+  mouse.x += (mouse.targetX - mouse.x) * 0.05;
+  mouse.y += (mouse.targetY - mouse.y) * 0.05;
+  camera.position.x = mouse.x * 8;
+  camera.position.y = -mouse.y * 5;
+
+  // Camera tilt
+  camera.rotation.x = mouse.y * 0.04;
+  camera.rotation.y = -mouse.x * 0.04;
+
+  // ── Section-based effects ───────────────────────────────
+  const sp = scrollProgress;
+
+  // Star motion parallax
+  stars.position.z = currentCamZ * 0.3;
+  stars.rotation.y = t * 0.003;
+
+  // Update star shader
+  starMat.uniforms.uTime.value = t;
+
+  // Warp factor (HYPERSPACE section)
+  let warpFactor = 0;
+  if (sp >= 0.65 && sp < 0.80) {
+    warpFactor = ((sp - 0.65) / 0.15) * (1 - (sp - 0.65) / 0.15) * 4;
+  }
+  starMat.uniforms.uWarpFactor.value = warpFactor;
+  $('warp-overlay').style.opacity = warpFactor * 0.6;
+
+  // Speed lines intensity → fog
+  scene.fog.density = 0.0005 + warpFactor * 0.003;
+
+  // Nebula update
+  nebulae.forEach((n, i) => {
+    n.material.uniforms.uTime.value = t;
+    n.rotation.z += 0.0002;
+  });
+
+  // Planet rotation + hover check
+  raycaster.setFromCamera(mouseVec, camera);
+  const intersects = raycaster.intersectObjects(planetMeshes);
+  hoveredPlanet = intersects.length > 0 ? planets.find(p => p.mesh === intersects[0].object) : null;
+
+  planets.forEach(p => {
+    // Different axial tilt speeds per planet type
+    const type = p.data.type;
+    const spinSpeed = type === 'gasgiant' ? 0.006 : type === 'sun' ? 0.002 : 0.003;
+    p.mesh.rotation.y += spinSpeed;
+
+    // Update time uniform
+    p.mat.uniforms.uTime.value = t;
+
+    // Cloud layer spin (ocean planet)
+    if (p.mesh.userData.cloudMat) {
+      p.mesh.userData.clouds.rotation.y += 0.0015;
+      p.mesh.userData.cloudMat.uniforms.uTime.value = t;
+    }
+
+    // Atmosphere hover
+    const isHovered = hoveredPlanet && hoveredPlanet.mesh === p.mesh;
+    const targetHover = isHovered ? 1 : 0;
+    const currentHover = p.mat.uniforms.uHover.value;
+    const newHover = currentHover + (targetHover - currentHover) * 0.1;
+    p.mat.uniforms.uHover.value = newHover;
+    if (p.atm) p.atm.material.uniforms.uHover.value = newHover;
+
+    // Glow opacity
+    p.glowMat.opacity = 0.05 + newHover * 0.14 + (type === 'sun' ? 0.06 : 0);
+
+    // Corona ring for sun
+    if (p.mesh.userData.coronaRing) {
+      p.mesh.userData.coronaRing.rotation.z = t * 0.05;
+    }
+
+    // Scale pulse on hover
+    const targetScale = isHovered ? 1.07 : 1.0;
+    const cs = p.mesh.scale.x;
+    p.mesh.scale.setScalar(cs + (targetScale - cs) * 0.08);
+
+    if (isHovered) document.body.style.cursor = 'pointer';
+  });
+  if (!hoveredPlanet) document.body.style.cursor = 'default';
+
+  // Galaxy rotation
+  galaxy1.rotation.y = t * 0.02;
+  galaxy2.rotation.y = -t * 0.015;
+
+  // Floating particles
+  floatParticles.rotation.y = t * 0.005;
+
+  // ── Text sections ───────────────────────────────────────
+  // INTRO
+  const introAlpha = sp < 0.06 ? Math.min(1, sp / 0.02) : Math.max(0, 1 - (sp - 0.06) / 0.03);
+  setTextOpacity('text-intro', introAlpha);
+
+  // TAKEOFF
+  const takeAlpha = sp > 0.08 && sp < 0.18 ?
+    (sp < 0.10 ? (sp - 0.08) / 0.02 : sp > 0.16 ? (0.18 - sp) / 0.02 : 1) : 0;
+  setTextOpacity('text-takeoff', Math.max(0, takeAlpha));
+
+  // DISCOVERY
+  const discAlpha = sp > 0.18 && sp < 0.62 ?
+    (sp < 0.21 ? (sp - 0.18) / 0.03 : sp > 0.58 ? (0.62 - sp) / 0.04 : 1) : 0;
+  setTextOpacity('text-discovery', Math.max(0, discAlpha));
+
+  // HYPERSPACE
+  const hyperAlpha = sp > 0.65 && sp < 0.80 ?
+    (sp < 0.67 ? (sp - 0.65) / 0.02 : sp > 0.77 ? (0.80 - sp) / 0.03 : 1) : 0;
+  setTextOpacity('text-hyperspace', Math.max(0, hyperAlpha));
+
+  // FINAL
+  const finalAlpha = sp > 0.82 ? Math.min(1, (sp - 0.82) / 0.04) : 0;
+  setTextOpacity('text-final', finalAlpha);
+  $('text-final').style.pointerEvents = finalAlpha > 0.5 ? 'auto' : 'none';
+
+  // Camera FOV animation for warp
+  const targetFOV = 60 + warpFactor * 25;
+  camera.fov += (targetFOV - camera.fov) * 0.1;
+  camera.updateProjectionMatrix();
+
+  // Speed-based blur (CSS vignette)
+  const speed = Math.abs(targetCamZ - currentCamZ);
+  $('warp-overlay').style.background = `radial-gradient(ellipse at center, transparent ${30 - speed * 0.5}%, rgba(${warpFactor > 0.5 ? '100,0,255' : '0,50,120'},${0.1 + speed * 0.01}) 70%, rgba(0,0,10,${0.2 + speed * 0.02}) 100%)`;
+
+  renderer.render(scene, camera);
+}
+
+// ── Resize ────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  starMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+});
+
+// ── Init ──────────────────────────────────────────────────
+function init() {
+  // Fade loading screen
+  const loader = $('loading-screen');
+  setTimeout(() => {
+    loader.classList.add('hidden');
+    setTimeout(() => loader.style.display = 'none', 800);
+    // Show intro text
+    setTimeout(() => {
+      $('text-intro').style.opacity = '1';
+    }, 400);
+  }, 1200);
+
+  animate();
+}
+
+// Wait for DOM then start
+window.addEventListener('load', init);
+// If already loaded
+if (document.readyState === 'complete') init();
+</script>
+</body>
+</html>
